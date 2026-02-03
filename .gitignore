@@ -1,0 +1,11 @@
+venv/
+*.pyc
+__pycache__/
+db.sqlite3
+downloads/
+.env
+# Ignore secrets
+secrets/
+secrets/*
+# local tmp / restart markers
+tmp/

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FL Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .success {
+            background: #efe;
+            border: 2px solid #cfc;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .video-info {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .video-header {
+            display: flex;
+            gap: 20px;
+            align-items: start;
+        }
+        
+        .video-thumbnail {
+            flex-shrink: 0;
+        }
+        
+        .video-thumbnail img {
+            width: 280px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .video-details {
+            flex: 1;
+        }
+        
+        .video-info h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 22px;
+            line-height: 1.4;
+        }
+        
+        .video-meta {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .video-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .filter-section {
+            margin: 30px 0 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .filter-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn:hover {
+            background: #f0f0ff;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .formats-title {
+            color: #333;
+            margin: 30px 0 15px 0;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .format-count {
+            font-size: 14px;
+            color: #666;
+            font-weight: normal;
+        }
+        
+        .format-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .format-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .format-info {
+            flex: 1;
+        }
+        
+        .format-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .format-resolution {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .quality-badge {
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .quality-badge.hd {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .quality-badge.full-hd {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .quality-badge.ultra-hd {
+            background: #9C27B0;
+            color: white;
+        }
+        
+        .quality-badge.sd {
+            background: #FF9800;
+            color: white;
+        }
+        
+        .type-badge {
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #e0e0e0;
+            color: #666;
+        }
+        
+        .type-badge.video-audio {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .type-badge.video-only {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .type-badge.audio-only {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .format-details {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .format-note {
+            color: #999;
+            font-style: italic;
+            font-size: 13px;
+            margin-top: 3px;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .download-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .download-progress {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f0ff;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #667eea;
+            display: none;
+        }
+        
+        #videoInfoSection {
+            display: none;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .video-header {
+                flex-direction: column;
+            }
+            
+            .video-thumbnail img {
+                width: 100%;
+            }
+            
+            .format-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .download-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>🎥</span>
+            FL Downloader
+        </h1>
+        <p class="subtitle"> Download YouTube videos in various formats and quality</p>
+        
+        <div id="errorSection"></div>
+        
+        <form id="videoForm" method="POST">
+            {% csrf_token %}
+            <div class="input-group">
+                <label for="videoUrl">📎 YouTube Video URL</label>
+                <input 
+                    type="text" 
+                    id="videoUrl" 
+                    name="url" 
+                    placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                    required
+                >
+            </div>
+            <button type="submit" class="btn" id="submitBtn">🔍 Get Video Info</button>
+        </form>
+        
+        <div id="loadingSection" style="display: none;">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading video information...
+            </div>
+        </div>
+        
+        <div id="videoInfoSection">
+            <div class="video-info">
+                <div class="video-header">
+                    <div class="video-thumbnail">
+                        <img id="videoThumbnail" src="" alt="Video Thumbnail">
+                    </div>
+                    <div class="video-details">
+                        <h2 id="videoTitle"></h2>
+                        <div class="video-meta">
+                            <span>⏱️ <span id="videoDuration"></span></span>
+                            <span>📊 <span id="formatCount"></span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <div class="filter-title">🎯 Filter by Type:</div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All Formats</button>
+                    <button class="filter-btn" data-filter="video+audio">Video + Audio</button>
+                    <button class="filter-btn" data-filter="video-only">Video Only</button>
+                    <button class="filter-btn" data-filter="audio-only">Audio Only</button>
+                </div>
+            </div>
+            
+            <h3 class="formats-title">
+                Available Formats
+                <span class="format-count" id="visibleCount"></span>
+            </h3>
+            <div id="formatsList"></div>
+            <div id="noResults" class="no-results" style="display: none;">
+                No formats found for this filter.
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    const form = document.getElementById('videoForm');
+    const loadingSection = document.getElementById('loadingSection');
+    const videoInfoSection = document.getElementById('videoInfoSection');
+    const errorSection = document.getElementById('errorSection');
+    const submitBtn = document.getElementById('submitBtn');
+    const formatsList = document.getElementById('formatsList');
+    const noResults = document.getElementById('noResults');
+    
+    let allFormats = [];
+    let currentFilter = 'all';
+    let activeDownloads = new Map();
+    
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            displayFormats();
+        });
+    });
+    
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        errorSection.innerHTML = '';
+        videoInfoSection.style.display = 'none';
+        loadingSection.style.display = 'block';
+        submitBtn.disabled = true;
+        
+        const formData = new FormData(form);
+        
+        try {
+            const response = await fetch('/get-info/', {
+                method: 'POST',
+                body: formData,
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to fetch video info');
+            }
+            
+            document.getElementById('videoTitle').textContent = data.title;
+            document.getElementById('videoThumbnail').src = data.thumbnail;
+            
+            const duration = data.duration;
+            const minutes = Math.floor(duration / 60);
+            const seconds = duration % 60;
+            document.getElementById('videoDuration').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('formatCount').textContent = 
+                `${data.formats.length} formats available`;
+            
+            allFormats = data.formats;
+            displayFormats();
+            
+            videoInfoSection.style.display = 'block';
+            errorSection.innerHTML = '<div class="success">✅ Video information loaded successfully!</div>';
+            
+            setTimeout(() => {
+                errorSection.innerHTML = '';
+            }, 3000);
+            
+        } catch (error) {
+            errorSection.innerHTML = `<div class="error">❌ ${error.message}</div>`;
+        } finally {
+            loadingSection.style.display = 'none';
+            submitBtn.disabled = false;
+        }
+    });
+    
+    function getQualityBadge(resolution) {
+        const height = parseInt(resolution);
+        if (height >= 2160) return '<span class="quality-badge ultra-hd">4K UHD</span>';
+        if (height >= 1080) return '<span class="quality-badge full-hd">Full HD</span>';
+        if (height >= 720) return '<span class="quality-badge hd">HD</span>';
+        return '<span class="quality-badge sd">SD</span>';
+    }
+    
+    function getTypeBadge(format) {
+        if (format.has_audio && format.has_video) {
+            return '<span class="type-badge video-audio">Video + Audio</span>';
+        } else if (format.has_video) {
+            return '<span class="type-badge video-only">Video Only</span>';
+        } else if (format.has_audio) {
+            return '<span class="type-badge audio-only">Audio Only</span>';
+        }
+        return '';
+    }
+    
+    function formatFileSize(bytes) {
+    if (!bytes || bytes === 0) {
+        return 'Size unavailable';
+    }
+    const mb = bytes / (1024 * 1024);
+    if (mb >= 1000) {
+        return `${(mb / 1024).toFixed(2)} GB`;
+    }
+    if (mb < 1) {
+        return `${(bytes / 1024).toFixed(2)} KB`;
+    }
+    return `${mb.toFixed(2)} MB`;
+}
+    
+    function filterFormats(formats) {
+        if (currentFilter === 'all') return formats;
+        
+        return formats.filter(format => {
+            if (currentFilter === 'video+audio') return format.has_audio && format.has_video;
+            if (currentFilter === 'video-only') return format.has_video && !format.has_audio;
+            if (currentFilter === 'audio-only') return format.has_audio && !format.has_video;
+            return true;
+        });
+    }
+    
+    async function handleDownload(formatId, button) {
+        button.disabled = true;
+        button.innerHTML = '<span>⏳</span><span>Starting...</span>';
+        
+        const formData = new FormData();
+        formData.append('csrfmiddlewaretoken', form.querySelector('[name=csrfmiddlewaretoken]').value);
+        formData.append('url', document.getElementById('videoUrl').value);
+        formData.append('format_id', formatId);
+        
+        try {
+            const response = await fetch('/download/', {
+                method: 'POST',
+                body: formData,
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Download failed');
+            }
+            
+            const downloadId = data.download_id;
+            activeDownloads.set(downloadId, { button, formatId });
+            
+            // Start polling for progress
+            pollDownloadProgress(downloadId, button);
+            
+        } catch (error) {
+            button.disabled = false;
+            button.innerHTML = '<span>⬇️</span><span>Download</span>';
+            alert(`Error: ${error.message}`);
+        }
+    }
+    
+    async function pollDownloadProgress(downloadId, button) {
+        const interval = setInterval(async () => {
+            try {
+                const response = await fetch(`/download-status/${downloadId}/`);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error('Status check failed');
+                }
+                
+                const status = data.status;
+                const progress = Math.round(data.progress);
+                
+                if (status === 'downloading') {
+                    button.innerHTML = `<span>⬇️</span><span>Downloading ${progress}%</span>`;
+                } else if (status === 'ready') {
+                    clearInterval(interval);
+                    button.innerHTML = '<span>✅</span><span>Ready!</span>';
+                    
+                    // Auto-download the file
+                    window.location.href = `/download-file/${downloadId}/`;
+                    
+                    // Reset button after 3 seconds
+                    setTimeout(() => {
+                        button.disabled = false;
+                        button.innerHTML = '<span>⬇️</span><span>Download</span>';
+                        activeDownloads.delete(downloadId);
+                    }, 3000);
+                    
+                } else if (status === 'failed') {
+                    clearInterval(interval);
+                    button.disabled = false;
+                    button.innerHTML = '<span>❌</span><span>Failed</span>';
+                    setTimeout(() => {
+                        button.innerHTML = '<span>⬇️</span><span>Download</span>';
+                    }, 2000);
+                }
+                
+            } catch (error) {
+                clearInterval(interval);
+                button.disabled = false;
+                button.innerHTML = '<span>⬇️</span><span>Download</span>';
+            }
+        }, 1000); // Poll every second
+    }
+    
+    function displayFormats() {
+    const filteredFormats = filterFormats(allFormats);
+    formatsList.innerHTML = '';
+    
+    document.getElementById('visibleCount').textContent = 
+        `(${filteredFormats.length} of ${allFormats.length})`;
+    
+    if (filteredFormats.length === 0) {
+        noResults.style.display = 'block';
+        return;
+    }
+    
+    noResults.style.display = 'none';
+    
+    filteredFormats.forEach(format => {
+        const formatDiv = document.createElement('div');
+        formatDiv.className = 'format-item';
+        
+        const fileSize = formatFileSize(format.filesize);
+        const qualityBadge = getQualityBadge(format.resolution);
+        const typeBadge = getTypeBadge(format);
+        
+        // Show bitrate if filesize is unavailable
+        const bitrateInfo = (!format.filesize && format.tbr) ? 
+            `• ${Math.round(format.tbr)} kbps` : '';
+        
+        formatDiv.innerHTML = `
+            <div class="format-info">
+                <div class="format-header">
+                    <div class="format-resolution">${format.resolution}</div>
+                    ${qualityBadge}
+                    ${typeBadge}
+                </div>
+                <div class="format-details">
+                    ${format.ext.toUpperCase()} • ${fileSize} ${bitrateInfo} ${format.fps ? `• ${format.fps} FPS` : ''}
+                </div>
+                ${format.note ? `<div class="format-note">${format.note}</div>` : ''}
+            </div>
+            <button class="download-btn" data-format="${format.format_id}">
+                <span>⬇️</span>
+                <span>Download</span>
+            </button>
+        `;
+        
+        const downloadBtn = formatDiv.querySelector('.download-btn');
+        downloadBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            handleDownload(format.format_id, downloadBtn);
+        });
+        
+        formatsList.appendChild(formatDiv);
+    });
+}
+</script>
+</body>
+</html>
